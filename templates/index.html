@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fake News Monitoring Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    background: #f5f7fb;
+    color: #333;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* HEADER */
+.header {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* SUBTEXT */
+.small-text {
+    font-size: 13px;
+    color: #666;
+}
+
+/* BOX CARD */
+.box {
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border: 1px solid #e3e6eb;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* HIGHLIGHT */
+.highlight {
+    background: #ffd966;
+    color: #000;
+    padding: 15px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* CHART SIZE */
+.chart-box {
+    height: 250px;
+}
+
+/* TABLE */
+table {
+    color: #333 !important;
+}
+
+th {
+    background: #ffd966 !important;
+    color: #000;
+}
+
+td {
+    background: #fff;
+}
+
+/* BUTTON */
+.btn-warning {
+    background-color: #ffc107;
+    border: none;
+    color: #000;
+}
+
+.btn-warning:hover {
+    background-color: #e0a800;
+}
+
+/* TEXTAREA */
+textarea {
+    border-radius: 6px !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container-fluid p-4">
+
+    <!-- HEADER -->
+    <div class="header">
+        📊 Fake News Monitoring Dashboard
+    </div>
+    <div class="small-text mb-3">
+        Monitor fake & real news predictions and model performance
+    </div>
+
+    <div class="row">
+
+        <!-- LEFT PANEL -->
+        <div class="col-md-3">
+
+            <div class="box">
+                <h6>Overview</h6>
+
+                <div class="highlight mb-2">
+                    Total News <br>
+                    <strong>{{ total }}</strong>
+                </div>
+
+                <div class="text-center">
+                    Fake: {{ fake }} <br>
+                    Real: {{ real }}
+                </div>
+            </div>
+
+            <div class="box">
+                <h6>Model Metrics</h6>
+
+                Accuracy: {{ accuracy }}% <br>
+                Precision: {{ precision }}% <br>
+                Recall: {{ recall }}% <br>
+                F1 Score: {{ f1_score }}%
+            </div>
+
+            <div class="box">
+                <h6>Prediction</h6>
+
+                <form action="/predict" method="POST">
+                    <textarea name="news" class="form-control mb-2"
+                    placeholder="Enter News...">{{ news_text }}</textarea>
+
+                    <button class="btn btn-warning w-100">Predict</button>
+                </form>
+
+                {% if prediction_text %}
+                <div class="mt-2">
+                    <strong>{{ prediction_text }}</strong><br>
+                    Confidence: {{ confidence }}%<br>
+                    Fake: {{ prob_fake }}% | Real: {{ prob_real }}%
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- MIDDLE PANEL -->
+        <div class="col-md-5">
+
+            <div class="box">
+                <h6>Data Distribution</h6>
+
+                <div class="chart-box">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+
+            <div class="box">
+                <h6>Prediction Probabilities</h6>
+
+                <p>Fake Probability: {{ prob_fake }}%</p>
+                <p>Real Probability: {{ prob_real }}%</p>
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="col-md-4">
+
+            <div class="box text-center">
+                <h6>Verification</h6>
+
+                <div style="height:200px;">
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+                <div class="mt-2">
+                    Fake: {{ chart_data.fake }} |
+                    Real: {{ chart_data.real }}
+                </div>
+            </div>
+
+            <div class="box">
+                <h6>Confusion Matrix</h6>
+
+                <table class="table table-bordered text-center mt-2">
+                    <tr>
+                        <th></th>
+                        <th>Fake</th>
+                        <th>Real</th>
+                    </tr>
+                    <tr>
+                        <th>Actual Fake</th>
+                        <td>{{ cm.tn }}</td>
+                        <td>{{ cm.fp }}</td>
+                    </tr>
+                    <tr>
+                        <th>Actual Real</th>
+                        <td>{{ cm.fn }}</td>
+                        <td>{{ cm.tp }}</td>
+                    </tr>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+// BAR CHART
+new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Fake', 'Real'],
+        datasets: [{
+            data: [{{ chart_data.fake }}, {{ chart_data.real }}],
+            backgroundColor: ['#ff4d4d', '#4CAF50']
+        }]
+    },
+    options: {
+        maintainAspectRatio: false
+    }
+});
+
+// PIE CHART
+new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Fake', 'Real'],
+        datasets: [{
+            data: [{{ chart_data.fake }}, {{ chart_data.real }}],
+            backgroundColor: ['#ff4d4d', '#4CAF50']
+        }]
+    },
+    options: {
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+</body>
+</html>
